@@ -50,7 +50,11 @@ enum float_denorm_style
 enum class __numeric_limits_type
 {
   __integral,
+#if defined(__powerpc64__)
+  __mbool,
+#else
   __bool,
+#endif
   __floating_point,
   __other,
 };
@@ -61,7 +65,11 @@ _LIBCUDACXX_HIDE_FROM_ABI constexpr __numeric_limits_type __make_numeric_limits_
 #if !defined(_CCCL_NO_IF_CONSTEXPR)
   if constexpr (_CCCL_TRAIT(is_same, _Tp, bool))
   {
+#if defined(__powerpc64__)
+    return __numeric_limits_type::__mbool;
+#else
     return __numeric_limits_type::__bool;
+#endif
   }
   else if constexpr (_CCCL_TRAIT(is_integral, _Tp))
   {
@@ -77,7 +85,11 @@ _LIBCUDACXX_HIDE_FROM_ABI constexpr __numeric_limits_type __make_numeric_limits_
   }
 #else // ^^^ !_CCCL_NO_IF_CONSTEXPR ^^^ // vvv _CCCL_NO_IF_CONSTEXPR vvv
   return _CCCL_TRAIT(is_same, _Tp, bool)
+#if defined(__powerpc64__)
+         ? __numeric_limits_type::__mbool
+#else
          ? __numeric_limits_type::__bool
+#endif
          : (_CCCL_TRAIT(is_integral, _Tp)
               ? __numeric_limits_type::__integral
               : (_CCCL_TRAIT(is_floating_point, _Tp) || _CCCL_TRAIT(__is_extended_floating_point, _Tp)
@@ -252,7 +264,11 @@ public:
 };
 
 template <>
+#if defined(__powerpc64__)
+class __numeric_limits_impl<bool, __numeric_limits_type::__mbool>
+#else
 class __numeric_limits_impl<bool, __numeric_limits_type::__bool>
+#endif
 {
 public:
   using type = bool;
